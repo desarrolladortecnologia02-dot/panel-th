@@ -2691,7 +2691,7 @@
     })();
   </script>
   <!-- PWA_CREDIMARA_BODY -->
-  <button id="btnInstalarPwaTH" type="button" style="display:none;position:fixed;left:18px;bottom:18px;z-index:99999;background:#b8d840;color:#162621;border:2px solid #162621;border-radius:999px;padding:10px 16px;font-family:system-ui,-apple-system,sans-serif;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,0.32);">
+  <button id="btnInstalarPwaTH" type="button" style="position:fixed;left:14px;top:14px;z-index:99999;background:#b8d840;color:#162621;border:2px solid #162621;border-radius:999px;padding:7px 14px;font-family:system-ui,-apple-system,sans-serif;font-size:12px;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,0.28);">
     Instalar App en esta PC
   </button>
   <script>
@@ -2710,8 +2710,8 @@
       var btn = document.getElementById('btnInstalarPwaTH');
       var yaInstalada = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
-      if (btn && !yaInstalada) {
-        btn.style.display = 'inline-flex';
+      if (btn) {
+        btn.style.display = yaInstalada ? 'none' : 'inline-flex';
       }
 
       window.addEventListener('beforeinstallprompt', function (e) {
@@ -2728,7 +2728,7 @@
               deferredPrompt = null;
             });
           } else {
-            alert('Usa el boton "Abrir en aplicacion" o el icono de instalar en la barra superior del navegador para anclar el acceso directo en esta PC.');
+            alert('Usa el boton "Abrir en aplicacion" o el icono de instalar en la barra superior del navegador para abrir o anclar la app en esta PC.');
           }
         });
       }
