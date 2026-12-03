@@ -1,5 +1,5 @@
 // Service Worker Network-First — Panel TH Credimara
-const CACHE_NAME = 'panel-th-credimara-v1';
+const CACHE_NAME = 'panel-th-credimara-v2';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
