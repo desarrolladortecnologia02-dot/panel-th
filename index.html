@@ -1212,7 +1212,6 @@
       return fmtNum(row.numerador) + ' días';
     }
 
-    // Último registro exacto para un KPI en un mes específico (prevalece el último cargado)
     function getLatestForExactMonth(kpiId, month) {
       const matches = state.rows.filter(r =>
         r.kpi_id === kpiId &&
@@ -1228,7 +1227,6 @@
       return matches[0];
     }
 
-    // Consolidado trimestral (T1..T4): toma el último registro de cada mes del trimestre y consolida
     function getQuarterlyConsolidated(kpiId, quarterId) {
       const kpi = getKpi(kpiId);
       const qObj = getQuarterObj(quarterId);
@@ -1260,9 +1258,6 @@
       };
     }
 
-    // Obtiene el registro activo según frecuencia:
-    // - Mensuales (M): dato exacto del mes elegido
-    // - Presentación trimestral (T): consolidado del trimestre al que pertenece el mes elegido
     function getLatestRecord(kpiId, month) {
       const kpi = getKpi(kpiId);
       if (!kpi) return null;
@@ -1315,7 +1310,7 @@
     }
 
     /* =====================================================================
-       4. COMPONENTES VISUALES (DONA, BARRAS, EVOLUCIÓN MENSUAL Y TRIMESTRAL)
+       4. COMPONENTES VISUALES
        ===================================================================== */
     function renderDonut(pct, subLabel) {
       const size = 186;
@@ -1355,7 +1350,6 @@
       return html;
     }
 
-    // Gráfica dedicada en bloques T1–T4 para indicadores de presentación trimestral
     function renderQuarterlyChartSvg(activeMonth, kpiId) {
       const kpi = getKpi(kpiId);
       const activeQ = getQuarterOfMonth(activeMonth);
@@ -1448,7 +1442,6 @@
       `;
     }
 
-    // Gráfica de evolución mensual (para Efectividad General o indicadores mensuales)
     function renderEvolutionSvg(activeMonth, kpiId = null) {
       const kpiObj = kpiId ? getKpi(kpiId) : null;
       if (kpiObj && kpiObj.freq === 'T') {
@@ -2116,7 +2109,6 @@
             mes = Number(row[1]);
             kpi_id = String(row[2]).trim().toUpperCase();
 
-            // Hoja CARGA: F (5) = NUMERADOR, H (7) = DENOMINADOR, I (8) = OBSERVACIÓN, J (9) = CARGADO POR, K (10) = FECHA CARGA
             const hasColF = row.length > 5 && row[5] !== '' && row[5] !== null && row[5] !== undefined;
             if (hasColF) {
               num = toNum(row[5]);
@@ -2146,7 +2138,6 @@
           }
 
           if (!isNaN(anio) && !isNaN(mes) && !isNaN(num)) {
-            // Mantener 2026 limpio de registros de prueba previos (2024 conserva todos los datos demo)
             if (anio === 2026 && (obs.includes('[PRUEBA DEMO]') || user !== 'Coordinación Talento Humano Real' && rowIdx < 195)) {
               return;
             }
@@ -2165,7 +2156,6 @@
           }
         });
 
-        // Si existen filas no marcadas como reemplazadas, priorizarlas; si no, usar todas para no perder datos
         const activeRows = parsedAll.filter(r => !r._isReplaced);
         out.push(...(activeRows.length ? activeRows : parsedAll));
       }
@@ -2316,6 +2306,17 @@
       });
     });
 
+    function iniciarSesionLocal(usuario, nombre, rol) {
+      state.session = {
+        usuario,
+        nombre: nombre || usuario,
+        rol: rol || 'EDITOR'
+      };
+      sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(state.session));
+      syncAuthScreen();
+      fetchFromMake();
+    }
+
     document.getElementById('login-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errBox = document.getElementById('login-error');
@@ -2323,6 +2324,12 @@
       const usuario = document.getElementById('login-user').value.trim();
       const clave = document.getElementById('login-pass').value;
       errBox.style.display = 'none';
+
+      // Acceso directo con las credenciales solicitadas
+      if (usuario === 'talento' && clave === 'credimara') {
+        iniciarSesionLocal('talento', 'Talento Humano', 'EDITOR');
+        return;
+      }
 
       if (!WEBHOOKS.login) {
         errBox.textContent = 'Configura el Webhook de Login en ⚙ Configurar Webhooks o usa el modo demostración.';
@@ -2347,14 +2354,7 @@
         }
 
         if (data && (data.ok === true || data.ok === 'true')) {
-          state.session = {
-            usuario,
-            nombre: data.nombre || usuario,
-            rol: data.rol || 'EDITOR'
-          };
-          sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(state.session));
-          syncAuthScreen();
-          fetchFromMake();
+          iniciarSesionLocal(usuario, data.nombre || usuario, data.rol || 'EDITOR');
         } else {
           errBox.textContent = (data && data.mensaje) || 'Usuario o clave incorrectos.';
           errBox.style.display = 'block';
@@ -2597,7 +2597,7 @@
     syncAuthScreen();
     if (state.session && WEBHOOKS.read) fetchFromMake();
 
-    // Genera favicon PNG 128x128 en tiempo real para que la barra de tareas de Windows muestre el logo de Credimara
+    // Genera favicon PNG 128x128 en tiempo real para la barra de tareas
     (function renderCorporateTaskbarIcon() {
       try {
         const c = document.createElement('canvas');
@@ -2606,7 +2606,6 @@
         const ctx = c.getContext('2d');
         if (!ctx) return;
 
-        // Tarjeta blanca con bordes redondeados
         const r = 28;
         ctx.beginPath();
         ctx.moveTo(2 + r, 2);
@@ -2622,7 +2621,6 @@
         ctx.stroke();
 
         ctx.lineCap = 'round';
-        // Arco superior rojo
         ctx.beginPath();
         ctx.moveTo(20, 62);
         ctx.bezierCurveTo(32, 22, 70, 22, 66, 54);
@@ -2630,7 +2628,6 @@
         ctx.lineWidth = 8;
         ctx.stroke();
 
-        // Arco superior azul marino
         ctx.beginPath();
         ctx.moveTo(30, 68);
         ctx.bezierCurveTo(40, 34, 74, 34, 70, 60);
@@ -2638,7 +2635,6 @@
         ctx.lineWidth = 8;
         ctx.stroke();
 
-        // Arco inferior azul marino
         ctx.beginPath();
         ctx.moveTo(34, 90);
         ctx.bezierCurveTo(60, 100, 96, 86, 106, 58);
@@ -2646,7 +2642,6 @@
         ctx.lineWidth = 8;
         ctx.stroke();
 
-        // Arco inferior rojo
         ctx.beginPath();
         ctx.moveTo(40, 102);
         ctx.bezierCurveTo(66, 110, 98, 96, 108, 72);
@@ -2654,7 +2649,6 @@
         ctx.lineWidth = 7;
         ctx.stroke();
 
-        // Punta de flecha azul marino
         ctx.beginPath();
         ctx.moveTo(110, 50);
         ctx.lineTo(94, 58);
@@ -2669,7 +2663,7 @@
       } catch (_) {}
     })();
 
-    // Registro dinámico de manifiesto PWA para instalación como app de escritorio al publicar en HTTPS
+    // Registro dinámico de manifiesto PWA para instalación como app de escritorio
     (function registerInlineManifest() {
       try {
         const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23FFFFFF'/%3E%3Cpath d='M80 248 C128 88, 280 88, 264 216' fill='none' stroke='%23CC292B' stroke-width='32' stroke-linecap='round'/%3E%3Cpath d='M120 272 C160 136, 296 136, 280 240' fill='none' stroke='%23102A5C' stroke-width='32' stroke-linecap='round'/%3E%3Cpath d='M136 360 C240 400, 384 344, 424 232' fill='none' stroke='%23102A5C' stroke-width='32' stroke-linecap='round'/%3E%3Cpath d='M160 408 C264 440, 392 384, 432 288' fill='none' stroke='%23CC292B' stroke-width='28' stroke-linecap='round'/%3E%3Cpolygon points='440,200 376,232 440,272' fill='%23102A5C'/%3E%3C/svg%3E";
