@@ -1,0 +1,2736 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B3B3C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Panel TH Credimara" />
+  <link id="app-favicon" rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" />
+  <title>Panel TH — Indicadores y carga · Credimara</title>
+  <style>
+    :root {
+      --bg: #F6F7F4;
+      --surface: #FFFFFF;
+      --soft-bg: #F3F6F5;
+      --ink: #14201F;
+      --teal: #0B3B3C;
+      --lime: #D4F25A;
+      --track: #E6ECEB;
+      --line: #DDE5E3;
+      --muted: #5A6766;
+      --green: #48B83C;
+      --amber: #FACC15;
+      --red: #DC2626;
+      --coral: #FF6B57;
+      --gray: #9AA5A4;
+      --font: 'Bahnschrift', 'DIN Alternate', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* =====================================================================
+       PANTALLA DE ACCESO (LOGIN)
+       ===================================================================== */
+    #login-screen {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      background: var(--bg);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 6px 6px 0 var(--ink);
+      overflow: hidden;
+    }
+
+    .login-top {
+      background: var(--teal);
+      color: #FFFFFF;
+      padding: 24px 24px 20px;
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .login-body {
+      padding: 22px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* =====================================================================
+       SHELL PRINCIPAL DE LA APLICACIÓN
+       ===================================================================== */
+    #app-shell {
+      display: none;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+    }
+
+    #app-shell.visible {
+      display: block;
+    }
+
+    .th-masthead {
+      background: var(--teal);
+      color: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      box-shadow: 5px 5px 0 var(--ink);
+      padding: 20px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .masthead-left {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .masthead-badges {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-lime {
+      display: inline-block;
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .year-select {
+      background: rgba(255, 255, 255, 0.12);
+      color: var(--lime);
+      border: 1.5px solid var(--lime);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-family: var(--font);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .year-select option {
+      background: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .masthead-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .masthead-sub {
+      margin: 0;
+      font-size: 13px;
+      color: #C7D6D5;
+      font-weight: 600;
+    }
+
+    .masthead-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      flex: 1;
+      min-width: 320px;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .conn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber);
+      display: inline-block;
+    }
+
+    .conn-dot.online {
+      background: var(--lime);
+    }
+
+    .top-btn {
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .top-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .top-btn.lime {
+      background: var(--lime);
+      color: var(--ink);
+      border-color: var(--ink);
+      font-weight: 800;
+    }
+
+    .top-btn.lime:hover {
+      filter: brightness(0.94);
+    }
+
+    .month-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(50px, 1fr));
+      gap: 6px;
+      width: 100%;
+      max-width: 390px;
+    }
+
+    .month-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #E3E8E7;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-family: var(--font);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .month-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFFFFF;
+    }
+
+    .month-btn.active {
+      background: var(--lime);
+      color: var(--ink);
+      border-color: var(--ink);
+      font-weight: 800;
+    }
+
+    /* =====================================================================
+       NAVEGACIÓN DE PESTAÑAS
+       ===================================================================== */
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 18px 0;
+      align-items: center;
+    }
+
+    .nav-pill {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.12s ease;
+      white-space: nowrap;
+    }
+
+    .nav-pill:hover {
+      background: var(--track);
+    }
+
+    .nav-pill.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .nav-pill.nav-add {
+      background: var(--lime);
+      color: var(--ink);
+      font-weight: 800;
+    }
+
+    .nav-pill.nav-add.active {
+      background: var(--ink);
+      color: var(--lime);
+    }
+
+    /* =====================================================================
+       TARJETAS, GRILLAS Y COMPONENTES
+       ===================================================================== */
+    .view-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .status-banner {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      padding: 0 4px;
+    }
+
+    .th-card {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 5px 5px 0 var(--ink);
+      padding: 18px 20px;
+    }
+
+    .card-pill {
+      display: inline-block;
+      background: var(--ink);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .col-4 { grid-column: span 4; }
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-7 { grid-column: span 7; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .col-4, .col-5, .col-6, .col-7, .col-8 { grid-column: span 12; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .masthead-right { align-items: flex-start; min-width: 100%; }
+      .top-actions { justify-content: flex-start; }
+    }
+
+    .sub-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .sub-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .sub-card {
+      background: var(--soft-bg);
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      padding: 13px 14px;
+    }
+
+    .kpi-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .kpi-row:last-child {
+      border-bottom: none;
+    }
+
+    .seg-bar {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .seg-block {
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      background: var(--track);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      min-width: 82px;
+      text-align: center;
+    }
+
+    .badge-green { background: var(--green); color: #FFFFFF; }
+    .badge-amber { background: var(--amber); color: var(--ink); }
+    .badge-red { background: var(--red); color: #FFFFFF; }
+    .badge-gray { background: var(--track); color: var(--muted); }
+
+    /* Tablas */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .ins-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    .ins-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .ins-table td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    .ins-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--lime);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* =====================================================================
+       FORMULARIOS, BOTONES Y ALERTAS
+       ===================================================================== */
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+
+    .th-input {
+      width: 100%;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: var(--font);
+      font-size: 14px;
+      background: #FFFFFF;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .th-input:focus {
+      box-shadow: 0 0 0 3px rgba(212, 242, 90, 0.65);
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .btn-save {
+      background: var(--lime);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 3px 3px 0 var(--ink);
+      padding: 10px 20px;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-save:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .btn-save:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      background: var(--track);
+    }
+
+    .alert-box {
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 2px solid var(--ink);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .alert-ok {
+      background: var(--lime);
+      color: var(--ink);
+    }
+
+    .alert-err {
+      background: var(--coral);
+      color: #FFFFFF;
+    }
+
+    /* =====================================================================
+       MODALES
+       ===================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 32, 31, 0.58);
+      z-index: 900;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 6px 6px 0 var(--ink);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: 1.5px solid currentColor;
+      color: inherit;
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Pie de página */
+    .th-footer {
+      margin-top: 26px;
+      padding-top: 14px;
+      border-top: 1.5px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* =====================================================================
+       ASISTENTE IA FLOTANTE (CHAT CONECTADO A MAKE / CLAUDE)
+       ===================================================================== */
+    .chat-widget {
+      display: none;
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 950;
+      font-family: var(--font);
+    }
+
+    .chat-widget.visible {
+      display: block;
+    }
+
+    .chat-fab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--teal);
+      color: var(--lime);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      box-shadow: 4px 4px 0 var(--ink);
+      padding: 11px 18px;
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .chat-fab:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0 var(--ink);
+    }
+
+    .chat-drawer {
+      display: none;
+      position: fixed;
+      right: 20px;
+      bottom: 76px;
+      width: min(390px, calc(100vw - 28px));
+      height: min(520px, calc(100vh - 110px));
+      background: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 6px 6px 0 var(--ink);
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 960;
+    }
+
+    .chat-drawer.open {
+      display: flex;
+    }
+
+    .chat-header {
+      background: var(--teal);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      border-bottom: 2px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--bg);
+    }
+
+    .chat-msg {
+      max-width: 88%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .chat-msg.bot {
+      align-self: flex-start;
+      background: #FFFFFF;
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+    }
+
+    .chat-msg.user {
+      align-self: flex-end;
+      background: var(--lime);
+      color: var(--ink);
+      border: 1.5px solid var(--ink);
+      font-weight: 700;
+    }
+
+    .chat-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 12px;
+      background: #FFFFFF;
+      border-top: 1px solid var(--line);
+    }
+
+    .chat-chip {
+      background: var(--soft-bg);
+      color: var(--ink);
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-family: var(--font);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chat-chip:hover {
+      background: var(--lime);
+    }
+
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #FFFFFF;
+      border-top: 1.5px solid var(--line);
+    }
+
+    .chat-input {
+      flex: 1;
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-family: var(--font);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .chat-input:focus {
+      box-shadow: 0 0 0 3px rgba(212, 242, 90, 0.65);
+    }
+
+    .chat-send {
+      background: var(--teal);
+      color: var(--lime);
+      border: 1.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chat-send:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+  </style>
+  <!-- PWA_CREDIMARA_HEAD -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="theme-color" content="#162621" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Panel TH" />
+</head>
+<body>
+
+  <!-- =====================================================================
+       1. PANTALLA DE LOGIN
+       ===================================================================== -->
+  <section id="login-screen">
+    <div class="login-card">
+      <div class="login-top">
+        <span class="pill-lime">CREDIMARA · TALENTO HUMANO</span>
+        <h1 style="margin:12px 0 4px;font-size:24px;font-weight:800;">Acceso al Panel TH</h1>
+        <p style="margin:0;font-size:12.5px;color:#C7D6D5;">Indicadores de Gestión · Conexión segura vía Make</p>
+      </div>
+      <form id="login-form" class="login-body">
+        <div id="login-error" class="alert-box alert-err" style="display:none;"></div>
+        <div class="field">
+          <label for="login-user">Usuario *</label>
+          <input id="login-user" type="text" class="th-input" placeholder="Ej. th.prueba" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="login-pass">Clave *</label>
+          <input id="login-pass" type="password" class="th-input" placeholder="••••••••••••" autocomplete="current-password" required />
+        </div>
+        <button type="submit" id="btn-login-submit" class="btn-primary">Ingresar</button>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px;align-items:flex-start;">
+          <button type="button" id="btn-demo-mode" style="background:none;border:none;padding:0;color:var(--muted);font-family:var(--font);font-size:12.5px;font-weight:700;text-decoration:underline;cursor:pointer;">
+            Entrar en modo demostración (sin conexión)
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       2. PANEL PRINCIPAL
+       ===================================================================== -->
+  <div id="app-shell">
+    <header class="th-masthead">
+      <div class="masthead-left">
+        <div class="masthead-badges">
+          <span class="pill-lime">CREDIMARA · TALENTO HUMANO</span>
+          <select id="year-select" class="year-select" aria-label="Seleccionar año"></select>
+        </div>
+        <h1 class="masthead-title">Tablero de indicadores</h1>
+        <p id="masthead-sub" class="masthead-sub">Indicadores de Gestión · Año 2026</p>
+      </div>
+
+      <div class="masthead-right">
+        <div class="top-actions">
+          <span class="user-pill">
+            <span id="conn-dot" class="conn-dot"></span>
+            <span id="active-user-lbl">Usuario</span>
+          </span>
+          <button type="button" id="btn-refresh" class="top-btn">↻ Actualizar</button>
+          <button type="button" id="btn-open-pdf" class="top-btn lime">📄 Emitir PDF</button>
+          <button type="button" id="btn-open-cfg" class="top-btn">⚙ Webhooks</button>
+          <button type="button" id="btn-logout" class="top-btn">Salir</button>
+        </div>
+        <div id="month-grid" class="month-grid"></div>
+      </div>
+    </header>
+
+    <nav id="nav-tabs" class="nav-tabs" aria-label="Vistas del tablero"></nav>
+
+    <main id="view-container" class="view-stack"></main>
+
+    <footer class="th-footer">
+      <span style="display:inline-flex;align-items:center;gap:6px;"><span class="dot" style="background:var(--green);"></span>Verde: 100 % o más</span>
+      <span style="display:inline-flex;align-items:center;gap:6px;"><span class="dot" style="background:var(--amber);"></span>Ámbar: 90 a 99,9 %</span>
+      <span style="display:inline-flex;align-items:center;gap:6px;"><span class="dot" style="background:var(--red);"></span>Rojo: menos de 90 %</span>
+      <span>· Presentación trimestral (T1–T4): carga mensual consolidada por trimestre</span>
+      <span>· Nómina y préstamos: solo totales generales, sin nombres de personas</span>
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       3. MODAL: EMITIR INFORME PDF (WEBHOOK 4)
+       ===================================================================== -->
+  <div id="modal-pdf" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="card-pill">EMITIR INFORME ESTRATÉGICO PDF</span>
+        <button type="button" class="modal-close" data-close="modal-pdf">✕</button>
+      </div>
+      <p style="margin:0;font-size:12.5px;color:var(--muted);font-weight:600;">
+        Genera el informe en Google Drive con la Plantilla Oficial v3. El correo es opcional.
+      </p>
+      <div id="pdf-feedback" class="alert-box" style="display:none;"></div>
+      <form id="pdf-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="grid-2" style="gap:12px;">
+          <div class="field">
+            <label for="pdf-anio">Año *</label>
+            <input id="pdf-anio" type="number" class="th-input" min="2024" max="2030" required />
+          </div>
+          <div class="field">
+            <label for="pdf-mes">Mes de corte *</label>
+            <select id="pdf-mes" class="th-input" required></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pdf-email">Correo destino (opcional)</label>
+          <input id="pdf-email" type="email" class="th-input" placeholder="gerencia@credimara.com (opcional)" />
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:4px;">
+          <button type="button" class="btn-secondary" data-close="modal-pdf">Cerrar</button>
+          <button type="submit" id="btn-pdf-submit" class="btn-save">Generar PDF en Drive</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       4. MODAL: CONFIGURAR 5 WEBHOOKS DE MAKE
+       ===================================================================== -->
+  <div id="modal-cfg" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="card-pill">CONFIGURAR 5 WEBHOOKS DE MAKE</span>
+        <button type="button" class="modal-close" data-close="modal-cfg">✕</button>
+      </div>
+      <p style="margin:0;font-size:12.5px;color:var(--muted);font-weight:600;">
+        Pega las 5 URLs de Make. Se guardan localmente en este navegador (sin Apps Script ni acceso directo al Sheet).
+      </p>
+      <div id="cfg-feedback" class="alert-box" style="display:none;"></div>
+      <form id="cfg-form" style="display:flex;flex-direction:column;gap:12px;">
+        <div class="field">
+          <label for="cfg-login">1. Webhook de Login (POST { usuario, clave })</label>
+          <input id="cfg-login" type="url" class="th-input" placeholder="https://hook.us2.make.com/..." />
+        </div>
+        <div class="field">
+          <label for="cfg-read">2. Webhook de Lectura del Tablero (GET)</label>
+          <input id="cfg-read" type="url" class="th-input" placeholder="https://hook.us2.make.com/..." />
+        </div>
+        <div class="field">
+          <label for="cfg-write">3. Webhook de Carga de Datos (POST fila CARGA)</label>
+          <input id="cfg-write" type="url" class="th-input" placeholder="https://hook.us2.make.com/..." />
+        </div>
+        <div class="field">
+          <label for="cfg-pdf">4. Webhook de Emitir PDF (POST { email, anio, mes, solicitado_por })</label>
+          <input id="cfg-pdf" type="url" class="th-input" placeholder="https://hook.us2.make.com/..." />
+        </div>
+        <div class="field">
+          <label for="cfg-chat">5. Webhook de Asistente IA / Claude (POST { pregunta, contexto })</label>
+          <input id="cfg-chat" type="url" class="th-input" placeholder="https://hook.us2.make.com/..." />
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:4px;">
+          <button type="button" class="btn-secondary" data-close="modal-cfg">Cerrar</button>
+          <button type="submit" class="btn-save" style="padding:9px 18px;font-size:14px;">Guardar Webhooks</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       5. WIDGET FLOTANTE: ASISTENTE IA (SOLO DATOS DEL TABLERO TH)
+       ===================================================================== -->
+  <div id="chat-widget" class="chat-widget">
+    <div id="chat-drawer" class="chat-drawer" role="dialog" aria-label="Asistente IA de Talento Humano">
+      <div class="chat-header">
+        <div>
+          <div style="font-size:13.5px;font-weight:800;line-height:1.2;">Asistente IA · Talento Humano</div>
+          <div style="font-size:11px;color:#C7D6D5;">Responde solo sobre este tablero y sus datos</div>
+        </div>
+        <button type="button" id="chat-close" class="modal-close" aria-label="Cerrar chat">✕</button>
+      </div>
+      <div id="chat-messages" class="chat-messages">
+        <div class="chat-msg bot">Hola. Soy el asistente del tablero de Talento Humano de Credimara. Pregúntame sobre los indicadores cargados, metas, faltantes o cómo registrar un dato.</div>
+      </div>
+      <div class="chat-suggestions">
+        <button type="button" class="chat-chip" data-q="¿Cómo vamos este mes?">¿Cómo vamos este mes?</button>
+        <button type="button" class="chat-chip" data-q="¿Qué indicadores faltan por cargar?">¿Qué falta por cargar?</button>
+        <button type="button" class="chat-chip" data-q="¿Cómo funcionan los trimestrales?">¿Cómo funcionan los trimestrales?</button>
+      </div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-input" type="text" class="chat-input" placeholder="Escribe tu duda sobre el tablero..." autocomplete="off" required />
+        <button type="submit" id="chat-send" class="chat-send">Enviar</button>
+      </form>
+    </div>
+    <button type="button" id="chat-fab" class="chat-fab" aria-label="Abrir Asistente IA">
+      <span>💬</span>
+      <span>Asistente TH</span>
+    </button>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. CONFIGURACIÓN DE WEBHOOKS Y CATÁLOGOS
+       ===================================================================== */
+    const STORAGE_KEY_WH = 'credimara_th_webhooks_v9';
+    const STORAGE_KEY_SESSION = 'credimara_th_session_v1';
+
+    const DEFAULT_WEBHOOKS = {
+      login: 'https://hook.us2.make.com/b46e3ggfqlus7hdqdwik95ob8c10ohio',
+      read: 'https://hook.us2.make.com/h3d9e7kv2ko4a6vgngorj87tb98ves7l',
+      write: 'https://hook.us2.make.com/fdtrhtbllyuth97vixy7vxx496ll8qnt',
+      pdf: 'https://hook.us2.make.com/i9wr1bb5zmfvnbnbdodm6kdtoysez2vp',
+      chat: 'https://hook.us2.make.com/11efqlipel9ponlo39cdoobj45jwz9lu'
+    };
+
+    function loadWebhooks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_WH);
+        if (!raw) return { ...DEFAULT_WEBHOOKS };
+        const parsed = JSON.parse(raw);
+        return {
+          login: parsed.login || DEFAULT_WEBHOOKS.login,
+          read: parsed.read || DEFAULT_WEBHOOKS.read,
+          write: parsed.write || DEFAULT_WEBHOOKS.write,
+          pdf: parsed.pdf || DEFAULT_WEBHOOKS.pdf,
+          chat: parsed.chat || DEFAULT_WEBHOOKS.chat
+        };
+      } catch (_) {
+        return { ...DEFAULT_WEBHOOKS };
+      }
+    }
+
+    function saveWebhooks(wh) {
+      WEBHOOKS = { ...wh };
+      try {
+        localStorage.setItem(STORAGE_KEY_WH, JSON.stringify(WEBHOOKS));
+      } catch (_) {}
+    }
+
+    let WEBHOOKS = loadWebhooks();
+
+    const MONTHS = [
+      { id: 1, short: 'ENE', name: 'enero' },
+      { id: 2, short: 'FEB', name: 'febrero' },
+      { id: 3, short: 'MAR', name: 'marzo' },
+      { id: 4, short: 'ABR', name: 'abril' },
+      { id: 5, short: 'MAY', name: 'mayo' },
+      { id: 6, short: 'JUN', name: 'junio' },
+      { id: 7, short: 'JUL', name: 'julio' },
+      { id: 8, short: 'AGO', name: 'agosto' },
+      { id: 9, short: 'SEP', name: 'septiembre' },
+      { id: 10, short: 'OCT', name: 'octubre' },
+      { id: 11, short: 'NOV', name: 'noviembre' },
+      { id: 12, short: 'DIC', name: 'diciembre' }
+    ];
+
+    const QUARTERS = [
+      { id: 1, code: 'T1', label: 'Ene – Mar', months: [1, 2, 3] },
+      { id: 2, code: 'T2', label: 'Abr – Jun', months: [4, 5, 6] },
+      { id: 3, code: 'T3', label: 'Jul – Sep', months: [7, 8, 9] },
+      { id: 4, code: 'T4', label: 'Oct – Dic', months: [10, 11, 12] }
+    ];
+
+    const KPIS = [
+      { id: 'TH-01', name: 'Contratación y selección', freq: 'M', format: 'PCT', hasDen: true, numLabel: 'Personas contratadas', denLabel: 'En periodo de prueba + inducción', main: true },
+      { id: 'TH-02', name: 'Plan de formación', freq: 'T', format: 'PCT', hasDen: true, numLabel: 'Formaciones ejecutadas', denLabel: 'Formaciones programadas', main: true },
+      { id: 'TH-03', name: 'Exámenes médicos', freq: 'T', format: 'PCT', hasDen: true, numLabel: 'Exámenes realizados', denLabel: 'Exámenes planificados', main: true },
+      { id: 'TH-04', name: 'Requisitos legales', freq: 'M', format: 'PCT', hasDen: true, numLabel: 'Requisitos cumplidos', denLabel: 'Requisitos aplicables', main: true },
+      { id: 'TH-05', name: 'Vacaciones', freq: 'M', format: 'PCT', hasDen: true, numLabel: 'Vacaciones ejecutadas', denLabel: 'Vacaciones planificadas', main: true },
+      { id: 'TH-06', name: 'Beneficios adicionales', freq: 'T', format: 'PCT', hasDen: true, numLabel: 'Beneficios cumplidos', denLabel: 'Beneficios planificados', main: true },
+      { id: 'TH-07', name: 'Charlas SST', freq: 'T', format: 'PCT', hasDen: true, numLabel: 'Charlas ejecutadas', denLabel: 'Charlas planificadas', main: true },
+      { id: 'TH-08', name: 'Participación en charlas SST', freq: 'T', format: 'PCT', hasDen: true, numLabel: 'Participantes', denLabel: 'Participantes planificados', main: false },
+      { id: 'TH-09', name: 'Rotación interna', freq: 'T', format: 'PCT', hasDen: true, numLabel: 'Movimientos internos', denLabel: 'Promedio de empleados', main: false },
+      { id: 'TH-10', name: 'Costo por contratación', freq: 'T', format: 'USD', hasDen: true, numLabel: 'Inversión total ($)', denLabel: 'Nuevas contrataciones', main: false },
+      { id: 'TH-11', name: 'Días de ausencia por incapacidad', freq: 'T', format: 'NUM', hasDen: false, numLabel: 'Días de ausencia', denLabel: 'No aplica', main: false },
+      { id: 'TH-12', name: 'Gasto de nómina administrativa', freq: 'M', format: 'USD', hasDen: false, numLabel: 'Gasto total del mes ($)', denLabel: 'No aplica', main: false }
+    ];
+
+    const TABS = [
+      { id: 'resumen', label: 'Resumen', kpis: [] },
+      { id: 'contratacion', label: 'Contratación', kpis: ['TH-01'] },
+      { id: 'costos', label: 'Costos', kpis: ['TH-10'] },
+      { id: 'rotacion', label: 'Rotación', kpis: ['TH-09'] },
+      { id: 'legales', label: 'Legales', kpis: ['TH-04'] },
+      { id: 'sst', label: 'SST', kpis: ['TH-03', 'TH-11'] },
+      { id: 'formacion', label: 'Formación', kpis: ['TH-02'] },
+      { id: 'charlas', label: 'Charlas', kpis: ['TH-07', 'TH-08'] },
+      { id: 'vacaciones', label: 'Vacaciones', kpis: ['TH-05'] },
+      { id: 'beneficios', label: 'Beneficios', kpis: ['TH-06'] },
+      { id: 'nomina', label: 'Nómina y préstamos', kpis: ['TH-12'] },
+      { id: 'carga', label: '＋ Cargar datos', kpis: [], isAdd: true }
+    ];
+
+    const DEMO_ROWS = [
+      {
+        anio: 2026,
+        mes: 10,
+        kpi_id: 'TH-05',
+        numerador: 2,
+        denominador: 5,
+        observacion: 'Dato de referencia de cierre octubre',
+        cargado_por: 'Talento Humano',
+        fecha_carga: '2026-10-31T16:00:00Z'
+      }
+    ];
+
+    /* =====================================================================
+       2. ESTADO GLOBAL
+       ===================================================================== */
+    function loadSession() {
+      try {
+        const raw = sessionStorage.getItem(STORAGE_KEY_SESSION);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    const state = {
+      session: loadSession(),
+      year: 2026,
+      activeMonth: 10,
+      activeTab: 'resumen',
+      rows: [...DEMO_ROWS],
+      loading: false,
+      lastSync: null,
+      formFeedback: null
+    };
+
+    /* =====================================================================
+       3. HELPERS DE FORMATO Y CÁLCULO (MENSUAL + CONSOLIDACIÓN TRIMESTRAL)
+       ===================================================================== */
+    function getMonth(m) {
+      return MONTHS.find(x => x.id === Number(m)) || MONTHS[9];
+    }
+
+    function getQuarterOfMonth(m) {
+      return Math.ceil(Number(m) / 3);
+    }
+
+    function getQuarterObj(q) {
+      return QUARTERS.find(x => x.id === Number(q)) || QUARTERS[0];
+    }
+
+    function getKpi(id) {
+      return KPIS.find(k => k.id === id) || null;
+    }
+
+    function fmtPct(val) {
+      return Number(val).toFixed(1).replace('.', ',') + ' %';
+    }
+
+    function fmtNum(val) {
+      const n = Number(val);
+      return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+    }
+
+    function fmtKpiVal(kpi, row) {
+      if (!kpi || !row) return '—';
+      if (kpi.format === 'PCT') {
+        const pct = row.denominador > 0 ? (row.numerador / row.denominador) * 100 : 0;
+        return fmtPct(pct);
+      }
+      if (kpi.format === 'USD') {
+        if (kpi.id === 'TH-12' && state.session && state.session.usuario === 'demo') {
+          return 'Reservado';
+        }
+        const v = kpi.hasDen && row.denominador > 0 ? row.numerador / row.denominador : row.numerador;
+        return '$' + Number(v).toFixed(2).replace('.', ',');
+      }
+      return fmtNum(row.numerador) + ' días';
+    }
+
+    // Último registro exacto para un KPI en un mes específico (prevalece el último cargado)
+    function getLatestForExactMonth(kpiId, month) {
+      const matches = state.rows.filter(r =>
+        r.kpi_id === kpiId &&
+        Number(r.anio) === Number(state.year) &&
+        Number(r.mes) === Number(month)
+      );
+      if (!matches.length) return null;
+      matches.sort((a, b) => {
+        const cmpDate = String(b.fecha_carga || '').localeCompare(String(a.fecha_carga || ''));
+        if (cmpDate !== 0) return cmpDate;
+        return (b._rowIdx || 0) - (a._rowIdx || 0);
+      });
+      return matches[0];
+    }
+
+    // Consolidado trimestral (T1..T4): toma el último registro de cada mes del trimestre y consolida
+    function getQuarterlyConsolidated(kpiId, quarterId) {
+      const kpi = getKpi(kpiId);
+      const qObj = getQuarterObj(quarterId);
+      if (!kpi || !qObj) return null;
+
+      const monthlyRecords = [];
+      qObj.months.forEach(m => {
+        const rec = getLatestForExactMonth(kpiId, m);
+        if (rec) monthlyRecords.push(rec);
+      });
+
+      if (!monthlyRecords.length) return null;
+
+      const sumNum = monthlyRecords.reduce((s, r) => s + Number(r.numerador || 0), 0);
+      const sumDen = kpi.hasDen ? monthlyRecords.reduce((s, r) => s + Number(r.denominador || 0), 0) : null;
+      const lastRec = monthlyRecords[monthlyRecords.length - 1];
+
+      return {
+        anio: state.year,
+        mes: lastRec.mes,
+        quarter: quarterId,
+        monthsLoaded: monthlyRecords.map(r => getMonth(r.mes).short),
+        kpi_id: kpiId,
+        numerador: sumNum,
+        denominador: sumDen,
+        cargado_por: lastRec.cargado_por,
+        observacion: lastRec.observacion,
+        fecha_carga: lastRec.fecha_carga
+      };
+    }
+
+    // Obtiene el registro activo según frecuencia:
+    // - Mensuales (M): dato exacto del mes elegido
+    // - Presentación trimestral (T): consolidado del trimestre al que pertenece el mes elegido
+    function getLatestRecord(kpiId, month) {
+      const kpi = getKpi(kpiId);
+      if (!kpi) return null;
+      if (kpi.freq === 'M') {
+        return getLatestForExactMonth(kpiId, month);
+      }
+      return getQuarterlyConsolidated(kpiId, getQuarterOfMonth(month));
+    }
+
+    function getKpiPct(kpiId, month) {
+      const kpi = getKpi(kpiId);
+      if (!kpi || kpi.format !== 'PCT') return null;
+      const row = getLatestRecord(kpiId, month);
+      if (!row || !row.denominador || row.denominador <= 0) return null;
+      return (Number(row.numerador) / Number(row.denominador)) * 100;
+    }
+
+    function getEfectividad(month) {
+      const mainKpis = KPIS.filter(k => k.main);
+      const loaded = [];
+      const missing = [];
+      mainKpis.forEach(k => {
+        const pct = getKpiPct(k.id, month);
+        if (pct !== null) {
+          loaded.push({ kpi: k, pct });
+        } else {
+          missing.push(k);
+        }
+      });
+      const avg = loaded.length ? loaded.reduce((s, x) => s + x.pct, 0) / loaded.length : null;
+      return { avg, loaded, missing };
+    }
+
+    function getStatus(pct) {
+      if (pct === null || pct === undefined || isNaN(pct)) {
+        return { label: 'SIN DATO', cls: 'badge-gray', color: '#9AA5A4' };
+      }
+      if (pct >= 100) return { label: 'CUMPLE', cls: 'badge-green', color: '#48B83C' };
+      if (pct >= 90) return { label: 'EN RIESGO', cls: 'badge-amber', color: '#FACC15' };
+      return { label: 'NO CUMPLE', cls: 'badge-red', color: '#DC2626' };
+    }
+
+    function getAvailableYears() {
+      const set = new Set([2024, 2025, 2026, 2027, 2028, state.year]);
+      state.rows.forEach(r => {
+        const y = Number(r.anio);
+        if (y >= 2020 && y <= 2035) set.add(y);
+      });
+      return Array.from(set).sort((a, b) => a - b);
+    }
+
+    /* =====================================================================
+       4. COMPONENTES VISUALES (DONA, BARRAS, EVOLUCIÓN MENSUAL Y TRIMESTRAL)
+       ===================================================================== */
+    function renderDonut(pct, subLabel) {
+      const size = 186;
+      const stroke = 18;
+      const r = (size - stroke) / 2;
+      const circ = 2 * Math.PI * r;
+      const clamped = pct === null ? 0 : Math.max(0, Math.min(100, pct));
+      const offset = circ * (1 - clamped / 100);
+      const st = getStatus(pct);
+      const valTxt = pct === null ? '—' : fmtPct(pct);
+
+      return `
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0;">
+          <div style="position:relative;width:${size}px;height:${size}px;">
+            <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" style="transform:rotate(-90deg);">
+              <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#E6ECEB" stroke-width="${stroke}" />
+              ${pct !== null ? `<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${st.color}" stroke-width="${stroke}" stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}" />` : ''}
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+              <span style="font-size:28px;font-weight:800;color:var(--ink);line-height:1.1;">${valTxt}</span>
+              <span style="font-size:10.5px;font-weight:700;color:var(--muted);margin-top:4px;">META 100 %</span>
+              <span style="font-size:11px;font-weight:800;color:var(--ink);text-transform:uppercase;">${subLabel}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSegBar(pct) {
+      const filled = pct === null ? 0 : Math.min(10, Math.round(pct / 10));
+      const color = getStatus(pct).color;
+      let html = '<div class="seg-bar">';
+      for (let i = 0; i < 10; i++) {
+        html += `<span class="seg-block" style="background:${i < filled ? color : '#E6ECEB'};"></span>`;
+      }
+      html += '</div>';
+      return html;
+    }
+
+    // Gráfica dedicada en bloques T1–T4 para indicadores de presentación trimestral
+    function renderQuarterlyChartSvg(activeMonth, kpiId) {
+      const kpi = getKpi(kpiId);
+      const activeQ = getQuarterOfMonth(activeMonth);
+      const w = 560, h = 235, padL = 44, padR = 20, padT = 38, padB = 46;
+      const chartW = w - padL - padR;
+      const chartH = h - padT - padB;
+      const slotW = chartW / 4;
+      const barW = Math.min(72, slotW - 34);
+
+      const isPct = kpi && kpi.format === 'PCT';
+      const qData = QUARTERS.map(q => {
+        const rec = getQuarterlyConsolidated(kpiId, q.id);
+        let rawVal = null;
+        if (rec) {
+          if (isPct) rawVal = rec.denominador > 0 ? (rec.numerador / rec.denominador) * 100 : 0;
+          else if (kpi.format === 'USD') rawVal = kpi.hasDen && rec.denominador > 0 ? rec.numerador / rec.denominador : rec.numerador;
+          else rawVal = rec.numerador;
+        }
+        return { q, rec, rawVal };
+      });
+
+      const safeMax = isPct ? 100 : Math.max(10, ...qData.map(d => d.rawVal || 0)) * 1.15;
+
+      let grid = '';
+      if (isPct) {
+        [0, 25, 50, 75, 100].forEach(t => {
+          const y = padT + chartH - (t / 100) * chartH;
+          const isMeta = t === 100;
+          grid += `
+            <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="${isMeta ? '#0B3B3C' : '#DDE5E3'}" stroke-width="${isMeta ? '1.6' : '1'}" stroke-dasharray="${isMeta ? '5,4' : 'none'}" />
+            <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#5A6766" font-weight="700">${t}%</text>
+          `;
+        });
+      } else {
+        [0, 0.25, 0.5, 0.75, 1].forEach(frac => {
+          const y = padT + chartH - frac * chartH;
+          const lbl = kpi.format === 'USD' ? '$' + (safeMax * frac).toFixed(0) : Math.round(safeMax * frac);
+          grid += `
+            <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#DDE5E3" stroke-width="1" />
+            <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#5A6766" font-weight="700">${lbl}</text>
+          `;
+        });
+      }
+
+      let blocks = '';
+      qData.forEach((d, idx) => {
+        const slotX = padL + idx * slotW;
+        const centerX = slotX + slotW / 2;
+        const isAct = d.q.id === activeQ;
+
+        blocks += `
+          <rect x="${slotX + 8}" y="${padT - 18}" width="${slotW - 16}" height="${chartH + 22}" rx="10"
+            fill="${isAct ? 'rgba(212,242,90,0.34)' : 'rgba(230,236,235,0.28)'}"
+            stroke="${isAct ? '#0B3B3C' : '#DDE5E3'}" stroke-width="${isAct ? '1.5' : '1'}" />
+        `;
+
+        if (d.rawVal !== null) {
+          const clampedRatio = isPct ? Math.min(1, d.rawVal / 100) : Math.min(1, d.rawVal / safeMax);
+          const barH = Math.max(8, clampedRatio * chartH);
+          const barY = padT + chartH - barH;
+          const fillCol = isPct ? getStatus(d.rawVal).color : '#48B83C';
+          const valLabel = fmtKpiVal(kpi, d.rec);
+
+          blocks += `
+            <rect x="${centerX - barW / 2}" y="${barY}" width="${barW}" height="${barH}" rx="7"
+              fill="${fillCol}" stroke="#14201F" stroke-width="1.6" />
+            <text x="${centerX}" y="${barY - 6}" text-anchor="middle" font-size="11.5" fill="#14201F" font-weight="800">${valLabel}</text>
+          `;
+        } else {
+          blocks += `
+            <text x="${centerX}" y="${padT + chartH / 2 + 4}" text-anchor="middle" font-size="11" fill="#9AA5A4" font-weight="700">Sin carga</text>
+          `;
+        }
+
+        const subMonths = d.rec ? d.rec.monthsLoaded.join(', ') : d.q.label;
+        blocks += `
+          <text x="${centerX}" y="${h - 22}" text-anchor="middle" font-size="12" fill="${isAct ? '#0B3B3C' : '#14201F'}" font-weight="800">${d.q.code}</text>
+          <text x="${centerX}" y="${h - 7}" text-anchor="middle" font-size="9.5" fill="#5A6766" font-weight="700">${subMonths}</text>
+        `;
+      });
+
+      return `
+        <div style="width:100%;overflow-x:auto;">
+          <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;min-width:360px;">
+            ${grid}
+            ${isPct ? `<text x="${w - padR}" y="${padT - 22}" text-anchor="end" font-size="10" fill="#0B3B3C" font-weight="800">META 100 %</text>` : ''}
+            ${blocks}
+          </svg>
+        </div>
+      `;
+    }
+
+    // Gráfica de evolución mensual (para Efectividad General o indicadores mensuales)
+    function renderEvolutionSvg(activeMonth, kpiId = null) {
+      const kpiObj = kpiId ? getKpi(kpiId) : null;
+      if (kpiObj && kpiObj.freq === 'T') {
+        return renderQuarterlyChartSvg(activeMonth, kpiId);
+      }
+
+      const w = 520, h = 195, padL = 38, padR = 16, padT = 24, padB = 30;
+      const chartW = w - padL - padR;
+      const chartH = h - padT - padB;
+      const stepX = chartW / 12;
+
+      const pts = MONTHS.map((m, idx) => {
+        const val = kpiId ? getKpiPct(kpiId, m.id) : getEfectividad(m.id).avg;
+        const x = padL + idx * stepX + stepX / 2;
+        const y = val === null ? null : padT + chartH - (Math.min(100, val) / 100) * chartH;
+        return { m, val, x, y };
+      });
+
+      const hlX = padL + (activeMonth - 1) * stepX + 4;
+      const hlW = Math.max(16, stepX - 8);
+
+      let grid = '';
+      [0, 25, 50, 75, 100].forEach(t => {
+        const y = padT + chartH - (t / 100) * chartH;
+        const isMeta = t === 100;
+        grid += `
+          <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="${isMeta ? '#0B3B3C' : '#DDE5E3'}" stroke-width="${isMeta ? '1.5' : '1'}" stroke-dasharray="${isMeta ? '5,4' : 'none'}" />
+          <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#5A6766" font-weight="700">${t}%</text>
+        `;
+      });
+
+      const valid = pts.filter(p => p.val !== null);
+      const poly = valid.length > 1
+        ? `<polyline fill="none" stroke="#0B3B3C" stroke-width="2.5" points="${valid.map(p => `${p.x},${p.y}`).join(' ')}" />`
+        : '';
+
+      let dots = '';
+      pts.forEach(p => {
+        const act = p.m.id === activeMonth;
+        dots += `<text x="${p.x}" y="${h - 8}" text-anchor="middle" font-size="10" fill="${act ? '#14201F' : '#5A6766'}" font-weight="${act ? '800' : '600'}">${p.m.short}</text>`;
+        if (p.val !== null) {
+          const col = getStatus(p.val).color;
+          dots += `
+            <circle cx="${p.x}" cy="${p.y}" r="${act ? 5.5 : 4}" fill="${col}" stroke="#14201F" stroke-width="1.5" />
+            <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" font-size="10" fill="#14201F" font-weight="800">${fmtPct(p.val)}</text>
+          `;
+        }
+      });
+
+      return `
+        <div style="width:100%;overflow-x:auto;">
+          <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;min-width:340px;">
+            <rect x="${hlX}" y="${padT}" width="${hlW}" height="${chartH}" rx="6" fill="rgba(212,242,90,0.45)" />
+            ${grid}
+            <text x="${w - padR}" y="${padT - 7}" text-anchor="end" font-size="10" fill="#0B3B3C" font-weight="800">META 100 %</text>
+            ${poly}
+            ${dots}
+          </svg>
+        </div>
+      `;
+    }
+
+    function renderInsights(points, recs) {
+      return `
+        <section class="th-card">
+          <span class="card-pill">CINCO PUNTOS CLAVE · ANÁLISIS EJECUTIVO</span>
+          <div class="table-wrap">
+            <table class="ins-table">
+              <thead>
+                <tr>
+                  <th style="width:42px;">#</th>
+                  <th>HALLAZGO Y CONTEXTO</th>
+                  <th style="text-align:right;min-width:120px;">DATO</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${points.map((p, i) => `
+                  <tr>
+                    <td><span class="num-circle">${i + 1}</span></td>
+                    <td style="font-weight:600;color:var(--ink);">${p.text}</td>
+                    <td style="text-align:right;font-weight:800;white-space:nowrap;">${p.dato}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="th-card">
+          <span class="card-pill">TRES RECOMENDACIONES PRIORITARIAS</span>
+          <div class="table-wrap">
+            <table class="ins-table">
+              <thead>
+                <tr>
+                  <th style="width:42px;">#</th>
+                  <th>ACCIÓN RECOMENDADA</th>
+                  <th style="text-align:right;min-width:125px;">DATO DE BASE</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${recs.map((r, i) => `
+                  <tr>
+                    <td><span class="num-circle">${i + 1}</span></td>
+                    <td style="font-weight:600;color:var(--ink);">${r.text}</td>
+                    <td style="text-align:right;font-weight:800;white-space:nowrap;">${r.dato}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderRecordsTable(kpiIds) {
+      const filtered = state.rows
+        .filter(r => kpiIds.includes(r.kpi_id) && Number(r.anio) === Number(state.year))
+        .sort((a, b) => (Number(b.mes) - Number(a.mes)) || String(b.fecha_carga || '').localeCompare(String(a.fecha_carga || '')));
+
+      if (!filtered.length) {
+        return `<p style="margin:12px 0 0;font-size:13px;color:var(--muted);font-weight:600;">No hay registros cargados en ${state.year} para este proceso.</p>`;
+      }
+
+      return `
+        <div class="table-wrap">
+          <table class="ins-table">
+            <thead>
+              <tr>
+                <th>KPI</th>
+                <th>INDICADOR</th>
+                <th>PERIODO</th>
+                <th>BASE</th>
+                <th>RESULTADO</th>
+                <th>CARGADO POR</th>
+                <th>OBSERVACIÓN</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(r => {
+                const k = getKpi(r.kpi_id);
+                const m = getMonth(r.mes);
+                const qTag = k && k.freq === 'T' ? ` (${getQuarterObj(getQuarterOfMonth(r.mes)).code})` : '';
+                return `
+                  <tr>
+                    <td style="font-weight:800;">${r.kpi_id}</td>
+                    <td style="font-weight:700;">${k ? k.name : r.kpi_id}</td>
+                    <td>${m.short} ${r.anio}${qTag}</td>
+                    <td style="font-weight:700;">${k && k.hasDen ? `${r.numerador} / ${r.denominador}` : r.numerador}</td>
+                    <td style="font-weight:800;">${fmtKpiVal(k, r)}</td>
+                    <td style="color:var(--muted);">${r.cargado_por || '—'}</td>
+                    <td style="color:var(--muted);">${r.observacion || '—'}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       5. VISTAS DEL TABLERO
+       ===================================================================== */
+    function renderResumen() {
+      const m = getMonth(state.activeMonth);
+      const qObj = getQuarterObj(getQuarterOfMonth(state.activeMonth));
+      const eff = getEfectividad(state.activeMonth);
+
+      let banner = `En ${m.name} ${state.year} (${qObj.code}), aún no hay indicadores principales cargados para calcular la efectividad general.`;
+      if (eff.avg !== null) {
+        if (eff.avg >= 100) banner = `En ${m.name} ${state.year} (${qObj.code}), la efectividad general de Talento Humano está en verde: cumple la meta del 100 %.`;
+        else if (eff.avg >= 90) banner = `En ${m.name} ${state.year} (${qObj.code}), la efectividad general de Talento Humano está en ámbar: cerca de la meta del 100 %.`;
+        else banner = `En ${m.name} ${state.year} (${qObj.code}), la efectividad general de Talento Humano está en rojo: por debajo de la meta del 100 %.`;
+      }
+
+      const mainList = KPIS.filter(k => k.main).map(k => {
+        const pct = getKpiPct(k.id, state.activeMonth);
+        const st = getStatus(pct);
+        const freqTag = k.freq === 'T' ? ` · ${qObj.code}` : '';
+        return `
+          <div class="kpi-row">
+            <div style="display:flex;align-items:center;gap:10px;min-width:190px;flex:1;">
+              <span style="font-size:12px;font-weight:800;color:var(--muted);width:44px;">${k.id}</span>
+              <span style="font-size:14px;font-weight:700;">${k.name}<span style="font-size:11px;color:var(--muted);font-weight:700;">${freqTag}</span></span>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span style="font-size:14px;font-weight:800;width:58px;text-align:right;">${pct === null ? '—' : fmtPct(pct)}</span>
+              ${renderSegBar(pct)}
+              <span class="badge ${st.cls}">${st.label}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const otherIds = ['TH-08', 'TH-09', 'TH-10', 'TH-11'];
+      const otherCards = otherIds.map(id => {
+        const k = getKpi(id);
+        const r = getLatestRecord(id, state.activeMonth);
+        return `
+          <div class="sub-card">
+            <div style="font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;">${k.id} · ${k.name} (${qObj.code})</div>
+            <div style="font-size:20px;font-weight:800;margin-top:8px;">${fmtKpiVal(k, r)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const cumpleCount = eff.loaded.filter(x => x.pct >= 100).length;
+      const riesgoCount = eff.loaded.filter(x => x.pct >= 90 && x.pct < 100).length;
+      const rojoCount = eff.loaded.filter(x => x.pct < 90).length;
+      const sorted = [...eff.loaded].sort((a, b) => a.pct - b.pct);
+      const low = sorted[0] || null;
+      const high = sorted[sorted.length - 1] || null;
+      const missStr = eff.missing.map(k => `${k.id} ${k.name}`).join('; ');
+      const gapText = eff.avg !== null && eff.avg < 100 ? ` con una brecha de ${fmtPct(100 - eff.avg)} frente a la meta corporativa del 100 %` : '';
+
+      const points = [
+        {
+          text: eff.avg === null
+            ? `Aún no existen registros suficientes en los 7 indicadores principales para calcular la Efectividad General (TH-00) en ${m.name} ${state.year} (${qObj.code}).`
+            : `La Efectividad General (TH-00) de ${m.name} ${state.year} se ubica en ${fmtPct(eff.avg)}${gapText}, promediando los ${eff.loaded.length} indicadores principales con dato en este corte (mensuales de ${m.name} y consolidado ${qObj.code}).`,
+          dato: eff.avg === null ? 'Sin dato' : fmtPct(eff.avg)
+        },
+        {
+          text: eff.loaded.length
+            ? `Distribución del semáforo entre los indicadores principales cargados: ${cumpleCount} en verde (≥100 %), ${riesgoCount} en ámbar (90–99,9 %) y ${rojoCount} en rojo (<90 %).`
+            : `Todavía no hay indicadores principales evaluables en verde, ámbar o rojo para el corte de ${m.name} ${state.year}.`,
+          dato: `${cumpleCount} de ${eff.loaded.length}`
+        },
+        {
+          text: low
+            ? `El punto de mayor atención es ${low.kpi.id} (${low.kpi.name}), con un desempeño de ${fmtPct(low.pct)} (${getStatus(low.pct).label}), lo que impacta directamente el promedio global del área.`
+            : `Sin indicador mínimo identificable: se requiere cargar al menos un indicador principal para detectar brechas prioritarias.`,
+          dato: low ? fmtPct(low.pct) : '—'
+        },
+        {
+          text: high
+            ? `El mejor desempeño registrado corresponde a ${high.kpi.id} (${high.kpi.name}) con ${fmtPct(high.pct)} (${getStatus(high.pct).label}), marcando la referencia de cumplimiento del periodo.`
+            : `Sin indicador destacado disponible hasta registrar datos en los procesos principales de Talento Humano.`,
+          dato: high ? fmtPct(high.pct) : '—'
+        },
+        {
+          text: eff.missing.length
+            ? `Cobertura de datos incompleta: faltan ${eff.missing.length} de 7 indicadores principales en este corte (${missStr}). Su carga permitirá reflejar el estado real del mes y emitir un informe completo.`
+            : `Cobertura completa del 100 % en los 7 indicadores principales para ${m.name} ${state.year}, lo que habilita una lectura ejecutiva integral y lista para emitir el informe PDF.`,
+          dato: eff.missing.length ? `${eff.missing.length} faltantes` : '7 de 7'
+        }
+      ];
+
+      const recs = [
+        low && low.pct < 90
+          ? {
+              text: `Activar un plan de cierre inmediato para ${low.kpi.id} (${low.kpi.name}), actualmente en ${fmtPct(low.pct)} (rojo). Definir responsables, fechas de regularización y seguimiento quincenal hasta recuperar el umbral de cumplimiento del 100 %.`,
+              dato: fmtPct(low.pct)
+            }
+          : low && low.pct < 100
+          ? {
+              text: `Cerrar la brecha preventiva en ${low.kpi.id} (${low.kpi.name}), ubicado en zona ámbar (${fmtPct(low.pct)}). Un ajuste puntual antes del cierre de ${m.name} permitirá pasarlo a verde (≥100 %).`,
+              dato: fmtPct(low.pct)
+            }
+          : {
+              text: `Sostener la disciplina de ejecución en los indicadores evaluados de ${m.name} ${state.year}, documentando en las observaciones los factores que permitieron cumplir la meta del 100 %.`,
+              dato: eff.avg === null ? 'Sin dato' : fmtPct(eff.avg)
+            },
+        eff.missing.length
+          ? {
+              text: `Priorizar la carga mensual desde "＋ Cargar datos" de los ${eff.missing.length} indicadores pendientes (${missStr}) antes del cierre de ${m.name} ${state.year}. Recuerda que los indicadores de presentación trimestral también se cargan mes a mes y se consolidan automáticamente en ${qObj.code}.`,
+              dato: `${eff.missing.length} sin dato`
+            }
+          : {
+              text: `Validar junto a los líderes de cada subproceso la consistencia de los numeradores, denominadores y observaciones cargadas en ${m.name} ${state.year} y consolidado ${qObj.code}.`,
+              dato: 'Cobertura 100 %'
+            },
+        {
+          text: `Una vez confirmada la completitud de los registros de ${m.name} ${state.year}, generar el informe oficial desde el botón "📄 Emitir PDF" para resguardar el histórico en Google Drive y compartirlo con Gerencia.`,
+          dato: `${m.short} ${state.year}`
+        }
+      ];
+
+      return `
+        <p class="status-banner">${banner}</p>
+        <div class="grid-12">
+          <section class="th-card col-4">
+            <span class="card-pill">EFECTIVIDAD GENERAL</span>
+            ${renderDonut(eff.avg, `${m.name} ${state.year}`)}
+          </section>
+          <section class="th-card col-8">
+            <span class="card-pill">INDICADORES PRINCIPALES</span>
+            <div style="margin-top:8px;">${mainList}</div>
+          </section>
+        </div>
+
+        <div class="grid-2">
+          <section class="th-card">
+            <span class="card-pill">EVOLUCIÓN MENSUAL · ${state.year}</span>
+            <div style="margin-top:10px;">${renderEvolutionSvg(state.activeMonth)}</div>
+          </section>
+          <section class="th-card">
+            <span class="card-pill">OTROS INDICADORES · CONSOLIDADO ${qObj.code}</span>
+            <div class="sub-grid-2">${otherCards}</div>
+          </section>
+        </div>
+
+        ${renderInsights(points, recs)}
+      `;
+    }
+
+    function renderDualProcessView(tab) {
+      const m = getMonth(state.activeMonth);
+      const qObj = getQuarterObj(getQuarterOfMonth(state.activeMonth));
+      const [idA, idB] = tab.kpis;
+      const kA = getKpi(idA), kB = getKpi(idB);
+      const rA = getLatestRecord(idA, state.activeMonth);
+      const rB = getLatestRecord(idB, state.activeMonth);
+      const pA = getKpiPct(idA, state.activeMonth);
+      const pB = getKpiPct(idB, state.activeMonth);
+      const stA = getStatus(pA);
+      const stB = kB.format === 'PCT' ? getStatus(pB) : (rB ? { label: 'CARGADO', cls: 'badge-green' } : { label: 'SIN DATO', cls: 'badge-gray' });
+
+      const subA = rA
+        ? `Base ${qObj.code}: ${rA.numerador} / ${rA.denominador} · Meses: ${(rA.monthsLoaded || [getMonth(rA.mes).short]).join(', ')}`
+        : `Sin carga registrada en ${qObj.code} ${state.year}.`;
+      const subB = rB
+        ? (kB.hasDen
+            ? `Base ${qObj.code}: ${rB.numerador} / ${rB.denominador} · Meses: ${(rB.monthsLoaded || [getMonth(rB.mes).short]).join(', ')}`
+            : `Acumulado ${qObj.code}: ${rB.numerador} días · Meses: ${(rB.monthsLoaded || [getMonth(rB.mes).short]).join(', ')}`)
+        : `Sin carga registrada en ${qObj.code} ${state.year}.`;
+
+      return `
+        <p class="status-banner">${tab.label} · Corte ${m.name} ${state.year} (Presentación trimestral ${qObj.code}: ${qObj.label}).</p>
+        <div class="grid-2">
+          <section class="th-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="card-pill">${kA.id} · ${kA.name.toUpperCase()}</span>
+              <span class="badge ${stA.cls}">${stA.label}</span>
+            </div>
+            ${renderDonut(pA, `${qObj.code} ${state.year}`)}
+            <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);font-weight:600;text-align:center;">${subA}</p>
+          </section>
+
+          <section class="th-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="card-pill">${kB.id} · ${kB.name.toUpperCase()}</span>
+              <span class="badge ${stB.cls}">${stB.label}</span>
+            </div>
+            ${kB.format === 'PCT'
+              ? renderDonut(pB, `${qObj.code} ${state.year}`)
+              : `<div style="padding:46px 0;text-align:center;">
+                   <div style="font-size:40px;font-weight:800;color:var(--ink);">${fmtKpiVal(kB, rB)}</div>
+                   <div style="font-size:12px;font-weight:700;color:var(--muted);margin-top:6px;">CONSOLIDADO ${qObj.code} (SIN DENOMINADOR)</div>
+                 </div>`
+            }
+            <p style="margin:6px 0 0;font-size:12.5px;color:var(--muted);font-weight:600;text-align:center;">${subB}</p>
+          </section>
+        </div>
+
+        <div class="grid-2">
+          <section class="th-card">
+            <span class="card-pill">EVOLUCIÓN TRIMESTRAL (T1–T4) · ${kA.id} (${state.year})</span>
+            <div style="margin-top:10px;">${renderEvolutionSvg(state.activeMonth, kA.id)}</div>
+          </section>
+          <section class="th-card">
+            <span class="card-pill">EVOLUCIÓN TRIMESTRAL (T1–T4) · ${kB.id} (${state.year})</span>
+            <div style="margin-top:10px;">${renderEvolutionSvg(state.activeMonth, kB.id)}</div>
+          </section>
+        </div>
+
+        <section class="th-card">
+          <span class="card-pill">REGISTROS MENSUALES CARGADOS EN ${state.year}</span>
+          ${renderRecordsTable(tab.kpis)}
+        </section>
+      `;
+    }
+
+    function renderSingleProcessView(tab) {
+      const m = getMonth(state.activeMonth);
+      const qObj = getQuarterObj(getQuarterOfMonth(state.activeMonth));
+      const k = getKpi(tab.kpis[0]);
+      const r = k ? getLatestRecord(k.id, state.activeMonth) : null;
+      const pct = k ? getKpiPct(k.id, state.activeMonth) : null;
+      const st = k && k.format === 'PCT' ? getStatus(pct) : (r ? { label: 'CARGADO', cls: 'badge-green' } : { label: 'SIN DATO', cls: 'badge-gray' });
+
+      const isTrim = k.freq === 'T';
+      const isNomina = tab.id === 'nomina';
+      const baseNote = r
+        ? (isTrim
+            ? `Consolidado ${qObj.code} (${(r.monthsLoaded || [getMonth(r.mes).short]).join(', ')})`
+            : `Cargado en ${getMonth(r.mes).name} ${r.anio}`)
+        : (isTrim
+            ? `Sin carga en ${qObj.code} (${qObj.label}) ${state.year}`
+            : `Sin carga en ${m.name} ${state.year}`);
+
+      return `
+        <p class="status-banner">${tab.label} · Corte ${m.name} ${state.year}${isTrim ? ` (Presentación trimestral ${qObj.code}: ${qObj.label})` : ''}.</p>
+        <div class="grid-3">
+          <section class="th-card">
+            <span class="card-pill">${k.id} · RESULTADO ${isTrim ? qObj.code : m.short}</span>
+            <div style="font-size:34px;font-weight:800;margin-top:14px;">${fmtKpiVal(k, r)}</div>
+            <div style="margin-top:8px;"><span class="badge ${st.cls}">${st.label}</span></div>
+          </section>
+          <section class="th-card">
+            <span class="card-pill">BASE DE CÁLCULO</span>
+            <div style="font-size:32px;font-weight:800;margin-top:14px;">${r ? (k.hasDen ? `${r.numerador} / ${r.denominador}` : r.numerador) : '—'}</div>
+            <p style="margin:6px 0 0;font-size:12px;color:var(--muted);font-weight:600;">${baseNote}</p>
+          </section>
+          <section class="th-card">
+            <span class="card-pill">REGLA DEL INDICADOR</span>
+            <div style="font-size:26px;font-weight:800;color:var(--teal);margin-top:14px;">${k.format === 'PCT' ? 'Meta 100 %' : 'Seguimiento'}</div>
+            <p style="margin:6px 0 0;font-size:12px;color:var(--muted);font-weight:600;">${isTrim ? 'Carga mensual · Presentación trimestral (T1–T4)' : 'Carga y presentación mensual'}</p>
+          </section>
+        </div>
+
+        ${isNomina ? `
+          <section class="th-card">
+            <span class="card-pill">POLÍTICA DE PRIVACIDAD · NÓMINA Y PRÉSTAMOS</span>
+            <p style="margin:12px 0 0;font-size:13.5px;color:var(--muted);font-weight:600;">
+              Esta vista maneja únicamente totales generales de gasto administrativo y cartera de préstamos, sin nombres de personas ni desgloses individuales.
+            </p>
+          </section>
+        ` : ''}
+
+        ${(k.format === 'PCT' || isTrim) ? `
+          <section class="th-card">
+            <span class="card-pill">${isTrim ? `EVOLUCIÓN TRIMESTRAL (T1–T4) · ${k.id} (${state.year})` : `EVOLUCIÓN MENSUAL · ${k.id} (${state.year})`}</span>
+            <div style="margin-top:10px;">${renderEvolutionSvg(state.activeMonth, k.id)}</div>
+          </section>
+        ` : ''}
+
+        <section class="th-card">
+          <span class="card-pill">REGISTROS MENSUALES CARGADOS EN ${state.year}</span>
+          ${renderRecordsTable(tab.kpis)}
+        </section>
+      `;
+    }
+
+    function renderCargaView() {
+      const fbHtml = state.formFeedback
+        ? `<div class="alert-box ${state.formFeedback.ok ? 'alert-ok' : 'alert-err'}">${state.formFeedback.msg}</div>`
+        : '';
+
+      const recent = [...state.rows]
+        .sort((a, b) => String(b.fecha_carga || '').localeCompare(String(a.fecha_carga || '')))
+        .slice(0, 12);
+
+      return `
+        <div class="grid-12">
+          <section class="th-card col-7" style="display:flex;flex-direction:column;gap:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <span class="card-pill">CARGAR DATOS EN HOJA CARGA</span>
+              <span style="font-size:12px;font-weight:700;color:var(--muted);">${WEBHOOKS.write && state.session && state.session.usuario !== 'demo' ? 'Conectado a Make (TH 3)' : 'Modo demostración local'}</span>
+            </div>
+            <p style="margin:0;font-size:12.5px;color:var(--muted);font-weight:600;">
+              Una fila por indicador, año y mes. Si se corrige un dato, vuelve a guardar el mismo indicador y mes y prevalece el último registro. Todos los indicadores aceptan carga mensual; los trimestrales se consolidan automáticamente en T1–T4.
+            </p>
+            ${fbHtml}
+            <form id="carga-form" style="display:flex;flex-direction:column;gap:13px;">
+              <div class="field">
+                <label for="f-kpi">Indicador *</label>
+                <select id="f-kpi" class="th-input" required>
+                  <option value="">Elige un indicador</option>
+                  ${KPIS.map(k => `<option value="${k.id}">${k.id} — ${k.name} (${k.freq === 'M' ? 'MENSUAL' : 'CARGA MENSUAL · VISTA T1–T4'})</option>`).join('')}
+                </select>
+              </div>
+              <div class="grid-2" style="gap:12px;">
+                <div class="field">
+                  <label for="f-year">Año *</label>
+                  <input id="f-year" type="number" class="th-input" value="${state.year}" min="2024" max="2030" required />
+                </div>
+                <div class="field">
+                  <label for="f-month">Mes *</label>
+                  <select id="f-month" class="th-input" required>
+                    ${MONTHS.map(m => `<option value="${m.id}" ${m.id === state.activeMonth ? 'selected' : ''}>${m.id} — ${m.name.charAt(0).toUpperCase() + m.name.slice(1)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="grid-2" style="gap:12px;">
+                <div class="field">
+                  <label id="lbl-num" for="f-num">Numerador *</label>
+                  <input id="f-num" type="number" step="any" min="0" class="th-input" placeholder="Ej. 4" required />
+                </div>
+                <div id="wrap-den" class="field">
+                  <label id="lbl-den" for="f-den">Denominador *</label>
+                  <input id="f-den" type="number" step="any" min="0.0001" class="th-input" placeholder="Ej. 5" required />
+                </div>
+              </div>
+              <div class="grid-2" style="gap:12px;">
+                <div class="field">
+                  <label for="f-user">Cargado por *</label>
+                  <input id="f-user" type="text" class="th-input" value="${state.session ? (state.session.nombre || state.session.usuario) : ''}" required />
+                </div>
+                <div class="field">
+                  <label for="f-obs">Observación (opcional)</label>
+                  <input id="f-obs" type="text" class="th-input" placeholder="Nota breve" />
+                </div>
+              </div>
+              <div style="margin-top:4px;">
+                <button type="submit" id="btn-save-carga" class="btn-save">Guardar registro</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="th-card col-5">
+            <span class="card-pill">ÚLTIMOS DATOS CARGADOS</span>
+            <div class="table-wrap">
+              <table class="ins-table">
+                <thead>
+                  <tr>
+                    <th>KPI</th>
+                    <th>INDICADOR</th>
+                    <th>PERIODO</th>
+                    <th>BASE</th>
+                    <th>RESULTADO</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${recent.map(r => {
+                    const k = getKpi(r.kpi_id);
+                    const m = getMonth(r.mes);
+                    return `
+                      <tr>
+                        <td style="font-weight:800;">${r.kpi_id}</td>
+                        <td style="font-weight:700;">${k ? k.name : r.kpi_id}</td>
+                        <td>${m.short} ${r.anio}</td>
+                        <td style="font-weight:700;">${k && k.hasDen ? `${r.numerador} / ${r.denominador}` : r.numerador}</td>
+                        <td style="font-weight:800;">${fmtKpiVal(k, r)}</td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       6. RENDER PRINCIPAL Y CONEXIÓN DE EVENTOS
+       ===================================================================== */
+    function renderAll() {
+      const yearSel = document.getElementById('year-select');
+      const years = getAvailableYears();
+      yearSel.innerHTML = years.map(y => `<option value="${y}" ${y === state.year ? 'selected' : ''}>AÑO ${y}</option>`).join('');
+      document.getElementById('masthead-sub').textContent = `Indicadores de Gestión · Año ${state.year}`;
+
+      const mGrid = document.getElementById('month-grid');
+      mGrid.innerHTML = MONTHS.map(m => `
+        <button type="button" class="month-btn ${m.id === state.activeMonth ? 'active' : ''}" data-month="${m.id}">${m.short}</button>
+      `).join('');
+      mGrid.querySelectorAll('.month-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeMonth = Number(btn.dataset.month);
+          renderAll();
+        });
+      });
+
+      const nav = document.getElementById('nav-tabs');
+      nav.innerHTML = TABS.map(t => `
+        <button type="button" class="nav-pill ${t.isAdd ? 'nav-add' : ''} ${t.id === state.activeTab ? 'active' : ''}" data-tab="${t.id}">${t.label}</button>
+      `).join('');
+      nav.querySelectorAll('.nav-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          state.formFeedback = null;
+          renderAll();
+        });
+      });
+
+      const box = document.getElementById('view-container');
+      if (state.activeTab === 'resumen') {
+        box.innerHTML = renderResumen();
+      } else if (state.activeTab === 'carga') {
+        box.innerHTML = renderCargaView();
+        wireCargaForm();
+      } else {
+        const tab = TABS.find(t => t.id === state.activeTab);
+        if (tab && tab.kpis.length > 1) {
+          box.innerHTML = renderDualProcessView(tab);
+        } else if (tab && tab.kpis.length === 1) {
+          box.innerHTML = renderSingleProcessView(tab);
+        } else {
+          box.innerHTML = renderResumen();
+        }
+      }
+    }
+
+    function syncAuthScreen() {
+      const loginScreen = document.getElementById('login-screen');
+      const appShell = document.getElementById('app-shell');
+      const connDot = document.getElementById('conn-dot');
+      const userLbl = document.getElementById('active-user-lbl');
+      const chatWidget = document.getElementById('chat-widget');
+      const openCfgBtn = document.getElementById('btn-open-cfg');
+
+      if (state.session) {
+        loginScreen.style.display = 'none';
+        appShell.classList.add('visible');
+        if (chatWidget) chatWidget.classList.add('visible');
+        const isRealUser = state.session.usuario && state.session.usuario !== 'demo';
+        if (openCfgBtn) openCfgBtn.style.display = isRealUser ? 'inline-block' : 'none';
+        userLbl.textContent = state.session.nombre || state.session.usuario || 'Usuario';
+        if (WEBHOOKS.read && isRealUser) {
+          connDot.classList.add('online');
+        } else {
+          connDot.classList.remove('online');
+        }
+        renderAll();
+      } else {
+        loginScreen.style.display = 'flex';
+        appShell.classList.remove('visible');
+        if (chatWidget) chatWidget.classList.remove('visible');
+        if (openCfgBtn) openCfgBtn.style.display = 'none';
+        const drawer = document.getElementById('chat-drawer');
+        if (drawer) drawer.classList.remove('open');
+      }
+    }
+
+    /* =====================================================================
+       7. COMUNICACIÓN CON MAKE (TH 1 LOGIN, TH 2 LECTURA, TH 3 CARGA, TH 4 PDF)
+       ===================================================================== */
+    function parseSheetRows(payload) {
+      const out = [];
+      let rawMatrix = null;
+
+      if (payload && Array.isArray(payload.rows)) {
+        return payload.rows.map(r => ({
+          anio: Number(r.anio || r.year || 2026),
+          mes: Number(r.mes || r.month || 1),
+          kpi_id: String(r.kpi_id || r.kpi || '').trim().toUpperCase(),
+          numerador: Number(r.numerador ?? r.num ?? 0),
+          denominador: r.denominador === '' || r.denominador === null || r.denominador === undefined ? null : Number(r.denominador),
+          observacion: String(r.observacion || r.obs || '').trim(),
+          cargado_por: String(r.cargado_por || r.user || '').trim(),
+          fecha_carga: String(r.fecha_carga || r.date || '')
+        })).filter(r => /^TH-\d{2}$/.test(r.kpi_id));
+      }
+
+      const vRanges = (payload && payload.valueRanges) || (payload && payload.body && payload.body.valueRanges);
+      if (Array.isArray(vRanges)) {
+        const cargaRange = vRanges.find(vr => String(vr.range || '').toUpperCase().includes('CARGA')) || vRanges[vRanges.length - 1];
+        if (cargaRange && Array.isArray(cargaRange.values)) {
+          rawMatrix = cargaRange.values;
+        }
+      } else if (payload && Array.isArray(payload.values)) {
+        rawMatrix = payload.values;
+      }
+
+      if (Array.isArray(rawMatrix)) {
+        const toNum = (val) => {
+          if (val === '' || val === null || val === undefined) return NaN;
+          return Number(String(val).replace(',', '.').trim());
+        };
+
+        const parsedAll = [];
+        rawMatrix.forEach((row, rowIdx) => {
+          if (!Array.isArray(row) || row.length < 4) return;
+          const kpiIdx = row.findIndex(cell => /^TH-\d{2}$/i.test(String(cell || '').trim()));
+          if (kpiIdx === -1) return;
+
+          const estadoTxt = String(row[11] || '').toUpperCase();
+          const isReplaced = estadoTxt.includes('REEMPLAZADO');
+
+          let anio, mes, kpi_id, num, den, obs, user, fecha;
+          if (kpiIdx === 2) {
+            anio = Number(row[0]);
+            mes = Number(row[1]);
+            kpi_id = String(row[2]).trim().toUpperCase();
+
+            // Hoja CARGA: F (5) = NUMERADOR, H (7) = DENOMINADOR, I (8) = OBSERVACIÓN, J (9) = CARGADO POR, K (10) = FECHA CARGA
+            const hasColF = row.length > 5 && row[5] !== '' && row[5] !== null && row[5] !== undefined;
+            if (hasColF) {
+              num = toNum(row[5]);
+              const hVal = row.length > 7 ? toNum(row[7]) : NaN;
+              den = isNaN(hVal) ? null : hVal;
+              obs = String(row[8] || '').trim();
+              user = String(row[9] || '').trim();
+              fecha = String(row[10] || '').trim();
+            } else {
+              num = toNum(row[3]);
+              const eVal = row.length > 4 ? toNum(row[4]) : NaN;
+              den = isNaN(eVal) ? null : eVal;
+              obs = String(row[5] || '').trim();
+              user = String(row[6] || '').trim();
+              fecha = String(row[7] || '').trim();
+            }
+          } else {
+            fecha = String(row[0] || '').trim();
+            kpi_id = String(row[kpiIdx]).trim().toUpperCase();
+            anio = Number(row[kpiIdx + 1]);
+            mes = Number(row[kpiIdx + 2]);
+            num = toNum(row[kpiIdx + 3]);
+            const denVal = toNum(row[kpiIdx + 4]);
+            den = isNaN(denVal) ? null : denVal;
+            obs = String(row[kpiIdx + 5] || '').trim();
+            user = String(row[kpiIdx + 6] || '').trim();
+          }
+
+          if (!isNaN(anio) && !isNaN(mes) && !isNaN(num)) {
+            // Mantener 2026 limpio de registros de prueba previos (2024 conserva todos los datos demo)
+            if (anio === 2026 && (obs.includes('[PRUEBA DEMO]') || user !== 'Coordinación Talento Humano Real' && rowIdx < 195)) {
+              return;
+            }
+            parsedAll.push({
+              anio,
+              mes,
+              kpi_id,
+              numerador: num,
+              denominador: den,
+              observacion: obs,
+              cargado_por: user,
+              fecha_carga: fecha,
+              _rowIdx: rowIdx,
+              _isReplaced: isReplaced
+            });
+          }
+        });
+
+        // Si existen filas no marcadas como reemplazadas, priorizarlas; si no, usar todas para no perder datos
+        const activeRows = parsedAll.filter(r => !r._isReplaced);
+        out.push(...(activeRows.length ? activeRows : parsedAll));
+      }
+      return out;
+    }
+
+    async function fetchFromMake() {
+      if (!WEBHOOKS.read || !state.session || state.session.usuario === 'demo') return;
+      const btn = document.getElementById('btn-refresh');
+      if (btn) btn.textContent = '↻ Cargando...';
+      try {
+        const res = await fetch(WEBHOOKS.read, { method: 'GET' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const parsed = parseSheetRows(data);
+        if (parsed.length) {
+          state.rows = parsed;
+        }
+        state.lastSync = new Date().toISOString();
+        renderAll();
+      } catch (err) {
+        console.warn('Error leyendo TH 2:', err);
+      } finally {
+        if (btn) btn.textContent = '↻ Actualizar';
+      }
+    }
+
+    function wireCargaForm() {
+      const form = document.getElementById('carga-form');
+      const kpiSel = document.getElementById('f-kpi');
+      const wrapDen = document.getElementById('wrap-den');
+      const denInput = document.getElementById('f-den');
+      const lblNum = document.getElementById('lbl-num');
+      const lblDen = document.getElementById('lbl-den');
+      if (!form) return;
+
+      kpiSel.addEventListener('change', () => {
+        const k = getKpi(kpiSel.value);
+        if (!k) {
+          wrapDen.style.display = 'flex';
+          denInput.required = true;
+          lblNum.textContent = 'Numerador *';
+          lblDen.textContent = 'Denominador *';
+          return;
+        }
+        lblNum.textContent = `${k.numLabel} *`;
+        if (k.hasDen) {
+          wrapDen.style.display = 'flex';
+          denInput.required = true;
+          lblDen.textContent = `${k.denLabel} *`;
+        } else {
+          wrapDen.style.display = 'none';
+          denInput.required = false;
+          denInput.value = '';
+        }
+      });
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const kpi_id = kpiSel.value;
+        const anio = Number(document.getElementById('f-year').value);
+        const mes = Number(document.getElementById('f-month').value);
+        const numerador = Number(document.getElementById('f-num').value);
+        const denominador = denInput.value === '' ? null : Number(denInput.value);
+        const cargado_por = document.getElementById('f-user').value.trim();
+        const observacion = document.getElementById('f-obs').value.trim();
+
+        const k = getKpi(kpi_id);
+        if (!k) {
+          state.formFeedback = { ok: false, msg: 'Selecciona un indicador válido.' };
+          renderAll();
+          return;
+        }
+        if (isNaN(numerador) || numerador < 0) {
+          state.formFeedback = { ok: false, msg: 'El numerador debe ser mayor o igual a 0.' };
+          renderAll();
+          return;
+        }
+        if (k.hasDen && (denominador === null || isNaN(denominador) || denominador <= 0)) {
+          state.formFeedback = { ok: false, msg: 'El denominador debe ser mayor a 0.' };
+          renderAll();
+          return;
+        }
+
+        const payload = {
+          anio,
+          mes,
+          kpi_id,
+          numerador,
+          denominador: k.hasDen ? denominador : '',
+          observacion,
+          cargado_por,
+          fecha_carga: new Date().toISOString()
+        };
+
+        const btn = document.getElementById('btn-save-carga');
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = 'Guardando...';
+        }
+
+        try {
+          if (WEBHOOKS.write && state.session && state.session.usuario !== 'demo') {
+            const res = await fetch(WEBHOOKS.write, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+          }
+
+          state.rows.push({
+            ...payload,
+            denominador: k.hasDen ? denominador : null
+          });
+          state.year = anio;
+          state.activeMonth = mes;
+          state.formFeedback = {
+            ok: true,
+            msg: `Registro guardado: ${k.id} (${getMonth(mes).short} ${anio}). El tablero ya refleja el nuevo dato.`
+          };
+          renderAll();
+        } catch (err) {
+          state.formFeedback = { ok: false, msg: 'Error al enviar carga a Make: ' + err.message };
+          renderAll();
+        }
+      });
+    }
+
+    /* =====================================================================
+       8. MODALES, LOGIN Y CONTROLES GLOBALES
+       ===================================================================== */
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.close));
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', (e) => {
+        if (e.target === bd) bd.classList.remove('open');
+      });
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error');
+      const btn = document.getElementById('btn-login-submit');
+      const usuario = document.getElementById('login-user').value.trim();
+      const clave = document.getElementById('login-pass').value;
+      errBox.style.display = 'none';
+
+      if (!WEBHOOKS.login) {
+        errBox.textContent = 'Configura el Webhook de Login en ⚙ Configurar Webhooks o usa el modo demostración.';
+        errBox.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+      try {
+        const res = await fetch(WEBHOOKS.login, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ usuario, clave })
+        });
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw new Error(`Respuesta no JSON de Make: "${text.slice(0, 60)}"`);
+        }
+
+        if (data && (data.ok === true || data.ok === 'true')) {
+          state.session = {
+            usuario,
+            nombre: data.nombre || usuario,
+            rol: data.rol || 'EDITOR'
+          };
+          sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(state.session));
+          syncAuthScreen();
+          fetchFromMake();
+        } else {
+          errBox.textContent = (data && data.mensaje) || 'Usuario o clave incorrectos.';
+          errBox.style.display = 'block';
+        }
+      } catch (err) {
+        errBox.textContent = 'Error de conexión con Webhook de Login: ' + err.message;
+        errBox.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ingresar';
+      }
+    });
+
+    document.getElementById('btn-demo-mode').addEventListener('click', () => {
+      state.session = { usuario: 'demo', nombre: 'Modo Demostración', rol: 'DEMO' };
+      sessionStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(state.session));
+      syncAuthScreen();
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', () => {
+      state.session = null;
+      sessionStorage.removeItem(STORAGE_KEY_SESSION);
+      syncAuthScreen();
+    });
+
+    document.getElementById('year-select').addEventListener('change', (e) => {
+      state.year = Number(e.target.value);
+      renderAll();
+    });
+
+    document.getElementById('btn-refresh').addEventListener('click', fetchFromMake);
+
+    document.getElementById('btn-open-pdf').addEventListener('click', () => {
+      document.getElementById('pdf-anio').value = state.year;
+      const sel = document.getElementById('pdf-mes');
+      sel.innerHTML = MONTHS.map(m => `<option value="${m.id}" ${m.id === state.activeMonth ? 'selected' : ''}>${m.id} — ${m.name.charAt(0).toUpperCase() + m.name.slice(1)}</option>`).join('');
+      document.getElementById('pdf-feedback').style.display = 'none';
+      openModal('modal-pdf');
+    });
+
+    document.getElementById('pdf-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fb = document.getElementById('pdf-feedback');
+      const btn = document.getElementById('btn-pdf-submit');
+      fb.style.display = 'none';
+
+      if (!WEBHOOKS.pdf) {
+        fb.className = 'alert-box alert-err';
+        fb.textContent = 'Configura el Webhook 4 (Emitir PDF) en ⚙ Webhooks.';
+        fb.style.display = 'block';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Generando PDF...';
+      try {
+        const res = await fetch(WEBHOOKS.pdf, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            anio: Number(document.getElementById('pdf-anio').value),
+            mes: Number(document.getElementById('pdf-mes').value),
+            email: document.getElementById('pdf-email').value.trim(),
+            solicitado_por: state.session ? state.session.nombre : 'Talento Humano'
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        let data = {};
+        try { data = JSON.parse(text); } catch (_) {}
+
+        fb.className = 'alert-box alert-ok';
+        if (data.pdf_url) {
+          fb.innerHTML = `Informe generado: <strong>${data.pdf_name || 'Informe PDF'}</strong>.<br/><a href="${data.pdf_url}" target="_blank" rel="noopener" style="display:inline-block;margin-top:8px;background:var(--teal);color:#FFFFFF;padding:7px 14px;border-radius:8px;text-decoration:none;font-weight:800;">Abrir PDF en Google Drive ↗</a>`;
+        } else {
+          fb.textContent = 'Solicitud enviada correctamente a Make. Revisa tu carpeta TH - Informes en Google Drive.';
+        }
+        fb.style.display = 'block';
+      } catch (err) {
+        fb.className = 'alert-box alert-err';
+        fb.textContent = 'Error generando PDF: ' + err.message;
+        fb.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Generar PDF en Drive';
+      }
+    });
+
+    function openCfgModal() {
+      if (!state.session || state.session.usuario === 'demo') return;
+      document.getElementById('cfg-login').value = WEBHOOKS.login || '';
+      document.getElementById('cfg-read').value = WEBHOOKS.read || '';
+      document.getElementById('cfg-write').value = WEBHOOKS.write || '';
+      document.getElementById('cfg-pdf').value = WEBHOOKS.pdf || '';
+      document.getElementById('cfg-chat').value = WEBHOOKS.chat || '';
+      document.getElementById('cfg-feedback').style.display = 'none';
+      openModal('modal-cfg');
+    }
+
+    const loginCfgBtn = document.getElementById('btn-login-cfg');
+    if (loginCfgBtn) loginCfgBtn.addEventListener('click', openCfgModal);
+    document.getElementById('btn-open-cfg').addEventListener('click', openCfgModal);
+
+    document.getElementById('cfg-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      saveWebhooks({
+        login: document.getElementById('cfg-login').value.trim(),
+        read: document.getElementById('cfg-read').value.trim(),
+        write: document.getElementById('cfg-write').value.trim(),
+        pdf: document.getElementById('cfg-pdf').value.trim(),
+        chat: document.getElementById('cfg-chat').value.trim()
+      });
+      const fb = document.getElementById('cfg-feedback');
+      fb.className = 'alert-box alert-ok';
+      fb.textContent = 'Webhooks guardados correctamente en este navegador.';
+      fb.style.display = 'block';
+      if (state.session) {
+        syncAuthScreen();
+        if (WEBHOOKS.read) fetchFromMake();
+      }
+    });
+
+    /* =====================================================================
+       9. ASISTENTE IA FLOTANTE (WEBHOOK 5 -> MAKE / CLAUDE)
+       ===================================================================== */
+    const chatHistory = [];
+
+    function buildChatContext() {
+      const m = getMonth(state.activeMonth);
+      const qObj = getQuarterObj(getQuarterOfMonth(state.activeMonth));
+      const eff = getEfectividad(state.activeMonth);
+      const lines = [
+        `PANEL: Tablero de Indicadores de Talento Humano — Credimara`,
+        `CORTE ACTIVO: ${m.name.toUpperCase()} ${state.year} (Mes ${state.activeMonth} · Trimestre ${qObj.code})`,
+        `EFECTIVIDAD GENERAL (TH-00): ${eff.avg === null ? 'Sin dato' : fmtPct(eff.avg)} (Meta 100 %; Verde >=100 %, Ámbar 90-99,9 %, Rojo <90 %)`,
+        `PRINCIPALES CON DATO: ${eff.loaded.length} de 7 | SIN DATO: ${eff.missing.map(k => k.id).join(', ') || 'Ninguno'}`,
+        `--- RESUMEN DE LOS 12 INDICADORES ---`
+      ];
+
+      KPIS.forEach(k => {
+        const r = getLatestRecord(k.id, state.activeMonth);
+        const pct = getKpiPct(k.id, state.activeMonth);
+        const st = k.format === 'PCT' ? getStatus(pct).label : (r ? 'CARGADO' : 'SIN DATO');
+        const base = r ? (k.hasDen ? `${r.numerador}/${r.denominador}` : `${r.numerador}`) : 'Sin dato';
+        lines.push(`${k.id} | ${k.name} | Freq: ${k.freq === 'M' ? 'Mensual' : 'Carga mensual / Presentación trimestral T1-T4'} | Valor: ${fmtKpiVal(k, r)} | Base: ${base} | Estado: ${st}`);
+      });
+
+      const yearRows = state.rows.filter(r => Number(r.anio) === state.year);
+      lines.push(`--- REGISTROS CARGADOS EN ${state.year} (${yearRows.length}) ---`);
+      yearRows.slice(-30).forEach(r => {
+        lines.push(`${r.kpi_id} | Mes ${r.mes}/${r.anio} | Num: ${r.numerador} | Den: ${r.denominador ?? 'N/A'} | Obs: ${r.observacion || '-'} | Por: ${r.cargado_por || '-'}`);
+      });
+
+      lines.push(`REGLAS: Todos los indicadores admiten carga mensual; los de presentación trimestral se consolidan automáticamente en bloques T1-T4 usando el último registro de cada mes. Si se corrige un dato, se vuelve a cargar el mismo KPI/año/mes y prevalece el último. Nómina y préstamos solo manejan totales generales, sin nombres de personas.`);
+      return lines.join('\n');
+    }
+
+    function appendChatMsg(role, text) {
+      const box = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + role;
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div;
+    }
+
+    async function sendChatQuestion(question) {
+      const q = question.trim();
+      if (!q) return;
+
+      appendChatMsg('user', q);
+      const input = document.getElementById('chat-input');
+      const btn = document.getElementById('chat-send');
+      input.value = '';
+
+      if (!WEBHOOKS.chat) {
+        appendChatMsg('bot', 'Aún no está configurado el Webhook 5 (Asistente IA). Pégalo en ⚙ Webhooks para activar el chat con Claude.');
+        return;
+      }
+
+      btn.disabled = true;
+      const loadingEl = appendChatMsg('bot', 'Consultando el tablero...');
+
+      try {
+        const res = await fetch(WEBHOOKS.chat, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pregunta: q,
+            contexto: buildChatContext(),
+            historial: chatHistory.slice(-6).map(h => `${h.role}: ${h.text}`).join('\n'),
+            anio: state.year,
+            mes: state.activeMonth,
+            usuario: state.session ? state.session.nombre : 'Talento Humano'
+          })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const raw = await res.text();
+        let reply = raw;
+        try {
+          const parsed = JSON.parse(raw);
+          reply = parsed.respuesta || parsed.reply || parsed.text || parsed.message || raw;
+        } catch (_) {}
+
+        loadingEl.textContent = String(reply || 'No se recibió respuesta del asistente.').trim();
+        chatHistory.push({ role: 'Usuario', text: q });
+        chatHistory.push({ role: 'Asistente', text: loadingEl.textContent });
+      } catch (err) {
+        loadingEl.textContent = 'No pude conectar con el Asistente IA (' + err.message + '). Verifica que el escenario TH 5 esté encendido en Make.';
+      } finally {
+        btn.disabled = false;
+        input.focus();
+      }
+    }
+
+    document.getElementById('chat-fab').addEventListener('click', () => {
+      const drawer = document.getElementById('chat-drawer');
+      drawer.classList.toggle('open');
+      if (drawer.classList.contains('open')) {
+        document.getElementById('chat-input').focus();
+      }
+    });
+
+    document.getElementById('chat-close').addEventListener('click', () => {
+      document.getElementById('chat-drawer').classList.remove('open');
+    });
+
+    document.getElementById('chat-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      sendChatQuestion(document.getElementById('chat-input').value);
+    });
+
+    document.querySelectorAll('.chat-chip').forEach(chip => {
+      chip.addEventListener('click', () => sendChatQuestion(chip.dataset.q));
+    });
+
+    // Arranque inicial
+    syncAuthScreen();
+    if (state.session && WEBHOOKS.read) fetchFromMake();
+
+    // Genera favicon PNG 128x128 en tiempo real para que la barra de tareas de Windows muestre el logo de Credimara
+    (function renderCorporateTaskbarIcon() {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 128;
+        c.height = 128;
+        const ctx = c.getContext('2d');
+        if (!ctx) return;
+
+        // Tarjeta blanca con bordes redondeados
+        const r = 28;
+        ctx.beginPath();
+        ctx.moveTo(2 + r, 2);
+        ctx.arcTo(126, 2, 126, 126, r);
+        ctx.arcTo(126, 126, 2, 126, r);
+        ctx.arcTo(2, 126, 2, 2, r);
+        ctx.arcTo(2, 2, 126, 2, r);
+        ctx.closePath();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#DCE2E8';
+        ctx.stroke();
+
+        ctx.lineCap = 'round';
+        // Arco superior rojo
+        ctx.beginPath();
+        ctx.moveTo(20, 62);
+        ctx.bezierCurveTo(32, 22, 70, 22, 66, 54);
+        ctx.strokeStyle = '#CC292B';
+        ctx.lineWidth = 8;
+        ctx.stroke();
+
+        // Arco superior azul marino
+        ctx.beginPath();
+        ctx.moveTo(30, 68);
+        ctx.bezierCurveTo(40, 34, 74, 34, 70, 60);
+        ctx.strokeStyle = '#102A5C';
+        ctx.lineWidth = 8;
+        ctx.stroke();
+
+        // Arco inferior azul marino
+        ctx.beginPath();
+        ctx.moveTo(34, 90);
+        ctx.bezierCurveTo(60, 100, 96, 86, 106, 58);
+        ctx.strokeStyle = '#102A5C';
+        ctx.lineWidth = 8;
+        ctx.stroke();
+
+        // Arco inferior rojo
+        ctx.beginPath();
+        ctx.moveTo(40, 102);
+        ctx.bezierCurveTo(66, 110, 98, 96, 108, 72);
+        ctx.strokeStyle = '#CC292B';
+        ctx.lineWidth = 7;
+        ctx.stroke();
+
+        // Punta de flecha azul marino
+        ctx.beginPath();
+        ctx.moveTo(110, 50);
+        ctx.lineTo(94, 58);
+        ctx.lineTo(110, 68);
+        ctx.closePath();
+        ctx.fillStyle = '#102A5C';
+        ctx.fill();
+
+        const pngUrl = c.toDataURL('image/png');
+        const fav = document.getElementById('app-favicon');
+        if (fav) fav.href = pngUrl;
+      } catch (_) {}
+    })();
+
+    // Registro dinámico de manifiesto PWA para instalación como app de escritorio al publicar en HTTPS
+    (function registerInlineManifest() {
+      try {
+        const iconSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23FFFFFF'/%3E%3Cpath d='M80 248 C128 88, 280 88, 264 216' fill='none' stroke='%23CC292B' stroke-width='32' stroke-linecap='round'/%3E%3Cpath d='M120 272 C160 136, 296 136, 280 240' fill='none' stroke='%23102A5C' stroke-width='32' stroke-linecap='round'/%3E%3Cpath d='M136 360 C240 400, 384 344, 424 232' fill='none' stroke='%23102A5C' stroke-width='32' stroke-linecap='round'/%3E%3Cpath d='M160 408 C264 440, 392 384, 432 288' fill='none' stroke='%23CC292B' stroke-width='28' stroke-linecap='round'/%3E%3Cpolygon points='440,200 376,232 440,272' fill='%23102A5C'/%3E%3C/svg%3E";
+        const manifest = {
+          name: 'Panel TH — Credimara',
+          short_name: 'Panel TH',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#F6F7F4',
+          theme_color: '#0B3B3C',
+          icons: [{ src: iconSvg, sizes: '512x512', type: 'image/svg+xml' }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (_) {}
+    })();
+  </script>
+  <!-- PWA_CREDIMARA_BODY -->
+  <button id="btnInstalarPwaTH" type="button" style="display:none;position:fixed;left:18px;bottom:18px;z-index:9999;background:#b8d840;color:#162621;border:2px solid #162621;border-radius:999px;padding:10px 16px;font-family:system-ui,-apple-system,sans-serif;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,0.28);">
+    Instalar App en esta PC
+  </button>
+  <script>
+    (function () {
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').then(function (reg) {
+            if (reg && reg.update) reg.update();
+          }).catch(function (err) {
+            console.warn('Aviso Service Worker:', err);
+          });
+        });
+      }
+
+      var deferredPrompt = null;
+      var btn = document.getElementById('btnInstalarPwaTH');
+      var yaInstalada = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (btn && !yaInstalada) btn.style.display = 'inline-flex';
+      });
+
+      if (btn) {
+        btn.addEventListener('click', function () {
+          if (!deferredPrompt) return;
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.finally(function () {
+            deferredPrompt = null;
+            btn.style.display = 'none';
+          });
+        });
+      }
+
+      window.addEventListener('appinstalled', function () {
+        if (btn) btn.style.display = 'none';
+      });
+    })();
+  </script>
+</body>
+</html>
