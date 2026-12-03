@@ -1,5 +1,5 @@
 // Service Worker Network-First — Panel TH Credimara
-const CACHE_NAME = 'panel-th-credimara-v2';
+const CACHE_NAME = 'panel-th-credimara-v3';
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -15,7 +15,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  // Solo cachear peticiones GET del mismo origen (nunca webhooks de Make ni POST)
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
